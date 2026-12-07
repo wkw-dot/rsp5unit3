@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>前往新天新地：愛的旅程</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts 繁體中文圓體與黑體 -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+    <style>
+        /* 自定義字體與基礎動畫 */
+        body {
+            font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            overflow: hidden;
+            touch-action: none;
+        }
+
+        /* 柔和浮動動畫 */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+        .animate-float {
+            animation: float 3.5s ease-in-out infinite;
+        }
+
+        /* 聖潔光暈脈衝 */
+        @keyframes glowPulse {
+            0%, 100% { box-shadow: 0 0 20px rgba(253, 224, 71, 0.6), 0 0 40px rgba(250, 204, 21, 0.3); }
+            50% { box-shadow: 0 0 35px rgba(253, 224, 71, 0.9), 0 0 60px rgba(250, 204, 21, 0.6); }
+        }
+        .holy-glow {
+            animation: glowPulse 2.5s infinite ease-in-out;
+        }
+
+        /* 彩虹光澤文字 */
+        .text-gold-shadow {
+            text-shadow: 0 2px 10px rgba(245, 158, 11, 0.4);
+        }
+
+        /* 按鈕立體泡泡感 */
+        .btn-bubble {
+            transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 6px 0 rgba(0, 0, 0, 0.12), 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .btn-bubble:hover {
+            transform: translateY(-2px) scale(1.02);
+        }
+        .btn-bubble:active {
+            transform: translateY(4px) scale(0.98);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.12);
+        }
+
+        /* 玻璃擬態卡片 */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 2px solid rgba(255, 255, 255, 0.95);
+        }
+
+        /* 花園元素發光提示 */
+        @keyframes itemBeacon {
+            0%, 100% { transform: scale(1); filter: drop-shadow(0 0 8px rgba(251, 191, 36, 0.8)); }
+            50% { transform: scale(1.08); filter: drop-shadow(0 0 20px rgba(251, 191, 36, 1)); }
+        }
+        .garden-beacon {
+            animation: itemBeacon 2s infinite ease-in-out;
+            cursor: pointer;
+        }
+        .garden-unlocked {
+            filter: drop-shadow(0 0 12px rgba(56, 189, 248, 0.7));
+            transition: all 0.5s ease;
+        }
+
+        /* 飄落花瓣/星光 */
+        .star-twinkle {
+            animation: twinkle 3s infinite alternate;
+        }
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-b from-sky-200 via-amber-50 to-amber-100 h-screen w-screen flex flex-col justify-between relative text-slate-700">
+
+    <!-- 頂部狀態與工具列 -->
+    <header class="w-full px-4 py-3 flex items-center justify-between z-30 pointer-events-none">
+        <!-- 遊戲標題徽章 -->
+        <div class="glass-panel px-4 py-1.5 rounded-full shadow-sm flex items-center gap-2 pointer-events-auto">
+            <span class="text-xl">🕊️</span>
+            <span class="font-bold text-amber-800 text-sm sm:text-base tracking-wide">前往新天新地</span>
+        </div>
+
+        <!-- 進度條 (第一階段顯示) -->
+        <div id="hud-progress-container" class="hidden flex-1 max-w-xs sm:max-w-md mx-3 glass-panel px-3 py-1.5 rounded-full shadow-sm pointer-events-auto">
+            <div class="flex justify-between text-xs font-bold text-amber-800 mb-1 px-1">
+                <span>愛心能量</span>
+                <span id="love-score-text">0 / 100</span>
+            </div>
+            <div class="w-full h-3 bg-amber-100 rounded-full overflow-hidden border border-amber-200">
+                <div id="love-progress-bar" class="h-full bg-gradient-to-r from-amber-400 via-yellow-400 to-rose-400 rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+        </div>
+
+        <!-- 右側功能鍵：經文提示 & 音效開關 -->
+        <div class="flex items-center gap-2 pointer-events-auto">
+            <button id="btn-scripture-modal" class="glass-panel p-2 sm:px-3 sm:py-1.5 rounded-full shadow-sm text-amber-800 hover:bg-amber-50 transition flex items-center gap-1 text-xs sm:text-sm font-bold" title="查看核心經文">
+                <span>📖</span>
+                <span class="hidden sm:inline">聖經教導</span>
+            </button>
+            <button id="btn-sound-toggle" class="glass-panel w-9 h-9 sm:w-10 sm:h-10 rounded-full shadow-sm flex items-center justify-center text-lg hover:bg-amber-50 transition" title="開啟/關閉音樂音效">
+                🔊
+            </button>
+        </div>
+    </header>
+
+    <!-- 主畫面容器 -->
+    <main class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden">
+        
+        <!-- 遊戲畫布 (第一階段：心靈收集旅程) -->
+        <canvas id="gameCanvas" class="absolute inset-0 w-full h-full block z-10"></canvas>
+
+        <!-- ==================== 畫面 0：歡迎開始畫面 ==================== -->
+        <section id="screen-start" class="relative z-20 max-w-xl w-11/12 glass-panel rounded-3xl p-6 sm:p-8 text-center shadow-2xl border-4 border-white animate-float">
+            <!-- 裝飾性頂部光環圖示 -->
+            <div class="w-20 h-20 mx-auto mb-3 rounded-full bg-gradient-to-tr from-amber-300 to-yellow-100 flex items-center justify-center holy-glow border-2 border-white">
+                <svg class="w-12 h-12 text-amber-600" viewBox="0 0 64 64" fill="none">
+                    <path d="M32 8L36 22L50 22L39 30L43 44L32 36L21 44L25 30L14 22L28 22L32 8Z" fill="#F59E0B" stroke="#FFFBEB" stroke-width="2"/>
+                    <circle cx="32" cy="32" r="26" stroke="#FBBF24" stroke-width="2" stroke-dasharray="4 4"/>
+                </svg>
+            </div>
+
+            <h1 class="text-2xl sm:text-4xl font-black text-amber-800 mb-2 tracking-wide text-gold-shadow">
+                前往「新天新地」
+            </h1>
+            <p class="text-sky-700 font-bold text-sm sm:text-base mb-4">
+                實行天主愛的教導 • 邁向永遠快樂的家園
+            </p>
+
+            <!-- 核心經文引導卡 -->
+            <div class="bg-gradient-to-br from-amber-50 to-sky-50 rounded-2xl p-4 mb-6 text-left border border-amber-200/80 shadow-inner text-sm sm:text-base leading-relaxed text-slate-700">
+                <p class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
+                    <span>✨</span> 《聖經》的應許：
+                </p>
+                <p>
+                    「『新天新地』是天主和祂所愛的人在一起的地方。凡願意實行天主愛的教導的人，死後都可在『新天新地』與天主永遠快樂地在一起。」
+                </p>
+            </div>
+
+            <!-- 玩法簡介 -->
+            <div class="grid grid-cols-2 gap-3 mb-6 text-xs sm:text-sm">
+                <div class="bg-white/80 p-3 rounded-2xl border border-sky-100">
+                    <div class="text-2xl mb-1">💖</div>
+                    <div class="font-bold text-sky-800">第一階段：愛的旅程</div>
+                    <div class="text-slate-500 mt-0.5">收集良善與愛心，用愛化解烏雲與考驗</div>
+                </div>
+                <div class="bg-white/80 p-3 rounded-2xl border border-amber-100">
+                    <div class="text-2xl mb-1">🌈</div>
+                    <div class="font-bold text-amber-800">第二階段：新天新地</div>
+                    <div class="text-slate-500 mt-0.5">點亮聖潔花園，重溫天主美好的應許</div>
+                </div>
+            </div>
+
+            <button id="btn-start-game" class="btn-bubble w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-yellow-400 to-amber-500 text-amber-950 font-black text-lg sm:text-xl tracking-wider border-2 border-white">
+                ✨ 踏上愛的旅程 ✨
+            </button>
+        </section>
+
+        <!-- ==================== 畫面 1.5：生活情境愛心選擇彈窗 ==================== -->
+        <section id="modal-scenario" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="max-w-lg w-full glass-panel rounded-3xl p-6 sm:p-7 shadow-2xl border-4 border-amber-200 transform transition-all">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-800 font-bold text-xs sm:text-sm">
+                        🌟 生活中的愛心考驗 (<span id="scenario-step">1/3</span>)
+                    </span>
+                    <span class="text-2xl animate-bounce">🕊️</span>
+                </div>
+                
+                <h3 id="scenario-title" class="text-lg sm:text-xl font-black text-slate-800 mb-2">
+                    情境題目
+                </h3>
+                <p id="scenario-desc" class="text-slate-600 text-sm sm:text-base mb-5 leading-relaxed bg-white/70 p-3.5 rounded-2xl border border-amber-100">
+                    情境描述內容...
+                </p>
+
+                <!-- 選項按鈕容器 -->
+                <div id="scenario-options" class="space-y-3">
+                    <!-- 動態生成選項 -->
+                </div>
+
+                <!-- 回饋提示區 -->
+                <div id="scenario-feedback" class="hidden mt-4 p-3.5 rounded-2xl text-sm sm:text-base font-bold text-center">
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 2：抵達「新天新地」互動花園 ==================== -->
+        <section id="screen-garden" class="hidden relative z-20 w-full h-full flex flex-col items-center justify-between py-2 px-3 sm:px-6 overflow-y-auto">
+            
+            <!-- 頂部歡迎橫幅 -->
+            <div class="glass-panel max-w-2xl w-full rounded-2xl p-3 sm:p-4 text-center shadow-lg border-2 border-yellow-200 mt-10 sm:mt-8">
+                <h2 class="text-xl sm:text-2xl font-black text-amber-700 flex items-center justify-center gap-2">
+                    <span>🌈</span> 歡迎來到「新天新地」！ <span>✨</span>
+                </h2>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1">
+                    你實行了天主愛的教導！請點擊花園中 <span class="font-bold text-amber-600">4 個發光的聖潔印記</span>，點亮《聖經》的永恆應許：
+                </p>
+            </div>
+
+            <!-- 互動聖潔花園場景 (SVG 繪製) -->
+            <div class="relative w-full max-w-4xl flex-1 min-h-[260px] max-h-[420px] my-2 rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-gradient-to-b from-sky-300 via-sky-100 to-emerald-100">
+                <!-- 燦爛陽光與彩虹 SVG 背景 -->
+                <svg class="w-full h-full" viewBox="0 0 800 400" preserveAspectRatio="xMidYMid slice">
+                    <defs>
+                        <radialGradient id="sunGlow" cx="50%" cy="20%" r="50%">
+                            <stop offset="0%" stop-color="#FFFBEB" stop-opacity="1"/>
+                            <stop offset="40%" stop-color="#FDE047" stop-opacity="0.7"/>
+                            <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                        </radialGradient>
+                        <linearGradient id="hillGrad1" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#6EE7B7"/>
+                            <stop offset="100%" stop-color="#10B981"/>
+                        </linearGradient>
+                        <linearGradient id="hillGrad2" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#A7F3D0"/>
+                            <stop offset="100%" stop-color="#34D399"/>
+                        </linearGradient>
+                    </defs>
+
+                    <!-- 天主聖光 -->
+                    <circle cx="400" cy="80" r="240" fill="url(#sunGlow)"/>
+                    <circle cx="400" cy="75" r="45" fill="#FEF08A" opacity="0.9"/>
+
+                    <!-- 柔和彩虹 -->
+                    <path d="M 100 320 A 300 240 0 0 1 700 320" fill="none" stroke="#FCA5A5" stroke-width="10" opacity="0.55"/>
+                    <path d="M 110 320 A 290 230 0 0 1 690 320" fill="none" stroke="#FDE047" stroke-width="10" opacity="0.55"/>
+                    <path d="M 120 320 A 280 220 0 0 1 680 320" fill="none" stroke="#86EFAC" stroke-width="10" opacity="0.55"/>
+                    <path d="M 130 320 A 270 210 0 0 1 670 320" fill="none" stroke="#93C5FD" stroke-width="10" opacity="0.55"/>
+
+                    <!-- 遠山與綠地 -->
+                    <path d="M0 290 Q 200 220 450 280 T 800 260 L 800 400 L 0 400 Z" fill="url(#hillGrad2)"/>
+                    <path d="M0 320 Q 300 260 550 310 T 800 300 L 800 400 L 0 400 Z" fill="url(#hillGrad1)"/>
+                    
+                    <!-- 生命河 -->
+                    <path d="M 380 280 Q 420 330 340 400 L 440 400 Q 480 330 410 280 Z" fill="#7DD3FC" opacity="0.85"/>
+                </svg>
+
+                <!-- 4 個可點擊的發光元素按鈕 (疊加於花園之上，確保觸控精準) -->
+                <!-- 元素 1：天主與和平鴿 (在一起、快樂) -->
+                <button onclick="openGardenClue(0)" id="garden-node-0" class="garden-beacon absolute top-[18%] left-[14%] sm:left-[18%] flex flex-col items-center group focus:outline-none">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 border-4 border-amber-300 flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+                        🕊️
+                    </div>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-amber-500 text-white text-xs font-bold shadow">
+                        和平之鴿
+                    </span>
+                </button>
+
+                <!-- 元素 2：生命樹 (不再死亡、悲傷或生病) -->
+                <button onclick="openGardenClue(1)" id="garden-node-1" class="garden-beacon absolute top-[38%] left-[32%] sm:left-[35%] flex flex-col items-center group focus:outline-none">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 border-4 border-emerald-300 flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+                        🌳
+                    </div>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-xs font-bold shadow">
+                        生命之樹
+                    </span>
+                </button>
+
+                <!-- 元素 3：純潔百合與愛心 (良善、不欺騙嫉妒、只有愛) -->
+                <button onclick="openGardenClue(2)" id="garden-node-2" class="garden-beacon absolute top-[36%] right-[30%] sm:right-[34%] flex flex-col items-center group focus:outline-none">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 border-4 border-rose-300 flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+                        💖
+                    </div>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-rose-500 text-white text-xs font-bold shadow">
+                        仁愛之心
+                    </span>
+                </button>
+
+                <!-- 元素 4：讚美之琴 (人人快樂、常常讚美天主) -->
+                <button onclick="openGardenClue(3)" id="garden-node-3" class="garden-beacon absolute top-[18%] right-[14%] sm:right-[18%] flex flex-col items-center group focus:outline-none">
+                    <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-white/95 border-4 border-sky-300 flex items-center justify-center text-2xl sm:text-3xl shadow-lg">
+                        🎶
+                    </div>
+                    <span class="mt-1 px-2.5 py-0.5 rounded-full bg-sky-600 text-white text-xs font-bold shadow">
+                        讚美樂章
+                    </span>
+                </button>
+            </div>
+
+            <!-- 底部経文拼圖重溫區 -->
+            <div class="glass-panel max-w-3xl w-full rounded-2xl p-3.5 sm:p-5 shadow-lg border-2 border-white mb-2">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="font-black text-amber-800 text-sm sm:text-base flex items-center gap-1.5">
+                        <span>📜</span> 《聖經》新天新地經文卷軸
+                    </span>
+                    <span id="clue-counter" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">
+                        已點亮 0 / 4
+                    </span>
+                </div>
+                
+                <!-- 逐句解鎖顯示區 -->
+                <div class="bg-amber-50/90 rounded-xl p-3 sm:p-4 border border-amber-200 text-sm sm:text-base leading-relaxed text-slate-800 space-y-1.5">
+                    <p>
+                        《聖經》說：「『新天新地』是
+                        <span id="verse-part-0" class="inline-block px-2 py-0.5 rounded bg-amber-200/70 text-amber-900 font-bold border border-dashed border-amber-400">❓ 點擊和平之鴿</span>
+                        。在那裏，人
+                        <span id="verse-part-1" class="inline-block px-2 py-0.5 rounded bg-emerald-200/70 text-emerald-900 font-bold border border-dashed border-emerald-400">❓ 點擊生命之樹</span>
+                        。
+                    </p>
+                    <p>
+                        每個人都是
+                        <span id="verse-part-2" class="inline-block px-2 py-0.5 rounded bg-rose-200/70 text-rose-900 font-bold border border-dashed border-rose-400">❓ 點擊仁愛之心</span>
+                        。人人都很快樂，並且
+                        <span id="verse-part-3" class="inline-block px-2 py-0.5 rounded bg-sky-200/70 text-sky-900 font-bold border border-dashed border-sky-400">❓ 點擊讚美樂章</span>
+                        。」
+                    </p>
+                </div>
+
+                <!-- 全部解鎖後的完成按鈕 -->
+                <div id="garden-complete-area" class="hidden mt-3 text-center">
+                    <button id="btn-finish-celebration" class="btn-bubble px-8 py-2.5 rounded-full bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 font-black text-base sm:text-lg border-2 border-white">
+                        🎉 完成學習，領取天主祝福卡！
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 2.5：花園線索小問答彈窗 ==================== -->
+        <section id="modal-clue" class="hidden fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="max-w-md w-full glass-panel rounded-3xl p-6 shadow-2xl border-4 border-white text-center">
+                <div id="clue-icon" class="text-5xl mb-2 animate-bounce">🕊️</div>
+                <h3 id="clue-title" class="text-xl font-black text-amber-800 mb-2">和平之鴿的啟示</h3>
+                <p id="clue-question" class="text-slate-700 text-sm sm:text-base mb-4 font-medium">
+                    請選出正確的句子，完成這段經文：
+                </p>
+                <div id="clue-choices" class="space-y-2.5">
+                    <!-- 動態生成選項 -->
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 畫面 3：通關祝福總結畫面 ==================== -->
+        <section id="screen-victory" class="hidden relative z-30 max-w-xl w-11/12 glass-panel rounded-3xl p-6 sm:p-8 text-center shadow-2xl border-4 border-yellow-300">
+            <div class="text-5xl sm:text-6xl mb-3 animate-bounce">👑✨🕊️</div>
+            <h2 class="text-2xl sm:text-3xl font-black text-amber-800 mb-1">
+                願天主的愛常與你同在！
+            </h2>
+            <p class="text-sky-700 font-bold text-sm sm:text-base mb-4">
+                你已深刻認識「新天新地」的美好應許
+            </p>
+
+            <!-- 完整聖經金句卡 -->
+            <div class="bg-gradient-to-br from-amber-50 via-white to-sky-50 rounded-2xl p-4 sm:p-5 mb-5 text-left border-2 border-amber-300 shadow-inner">
+                <div class="text-xs font-bold text-amber-600 uppercase tracking-wider mb-1">📖 核心金句重溫</div>
+                <p class="text-slate-800 text-sm sm:text-base leading-relaxed font-medium">
+                    《聖經》說：「『新天新地』是天主和祂所愛的人在一起的地方。在那裏，人不用再面對死亡，不再悲傷或生病。每個人都是良善的，沒有人會欺騙或嫉妒他人。而且，那裏只有愛，沒有仇恨。人人都很快樂，並且常常讚美天主。」
+                </p>
+                <p class="mt-2.5 pt-2.5 border-t border-amber-200/80 text-amber-900 font-bold text-sm sm:text-base">
+                    ✨ 凡願意實行天主愛的教導的人，死後都可在「新天新地」與天主永遠快樂地在一起。
+                </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button id="btn-replay" class="btn-bubble flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-sky-400 to-blue-500 text-white font-bold text-base border-2 border-white">
+                    🔄 再玩一次
+                </button>
+                <button id="btn-copy-verse" class="btn-bubble flex-1 py-3 px-5 rounded-2xl bg-gradient-to-r from-amber-400 to-yellow-500 text-amber-950 font-bold text-base border-2 border-white">
+                    📋 分享這段金句
+                </button>
+            </div>
+            <p id="copy-toast" class="hidden text-xs font-bold text-emerald-600 mt-2">
+                ✅ 已複製《聖經》金句，可以貼上分享給家人朋友囉！
+            </p>
+        </section>
+
+        <!-- ==================== 彈窗：隨時查閱聖經教導 ==================== -->
+        <section id="modal-scripture" class="hidden fixed inset-0 z-50 bg-slate-900/45 backdrop-blur-sm flex items-center justify-center p-4">
+            <div class="max-w-lg w-full glass-panel rounded-3xl p-6 shadow-2xl border-4 border-amber-200">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-xl font-black text-amber-800 flex items-center gap-2">
+                        <span>📖</span> 宗教教育核心內容
+                    </h3>
+                    <button id="btn-close-scripture" class="w-8 h-8 rounded-full bg-amber-100 text-amber-800 font-bold hover:bg-amber-200">✕</button>
+                </div>
+                <div class="bg-white/90 rounded-2xl p-4 border border-amber-100 text-slate-700 text-sm sm:text-base leading-relaxed space-y-3">
+                    <p>
+                        《聖經》說：「『新天新地』是天主和祂所愛的人在一起的地方。在那裏，人不用再面對死亡，不再悲傷或生病。每個人都是良善的，沒有人會欺騙或嫉妒他人。而且，那裏只有愛，沒有仇恨。人人都很快樂，並且常常讚美天主。」
+                    </p>
+                    <p class="font-bold text-amber-900 bg-amber-50 p-3 rounded-xl border border-amber-200">
+                        凡願意實行天主愛的教導的人，死後都可在「新天新地」與天主永遠快樂地在一起。
+                    </p>
+                </div>
+                <div class="mt-4 text-center">
+                    <button id="btn-close-scripture-bottom" class="btn-bubble px-6 py-2 rounded-full bg-amber-400 text-amber-950 font-bold text-sm">
+                        我知道了！
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部操作提示列 (第一階段顯示) -->
+    <footer id="footer-controls" class="hidden w-full py-2 px-4 text-center z-20 pointer-events-none">
+        <span class="inline-block glass-panel px-4 py-1 rounded-full text-xs sm:text-sm font-bold text-slate-600 shadow-sm">
+            💡 操作提示：用手指滑動、滑鼠移動，或按鍵盤 ⬅️ ➡️ 方向鍵，接住「愛心美德光球」，避開烏雲！
+        </span>
+    </footer>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. Web Audio API 溫馨豎琴/風鈴音效合成器 (無需外部音檔)
+         * ============================================================================
+         */
+        class GentleAudio {
+            constructor() {
+                this.ctx = null;
+                this.muted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            }
+
+            toggleMute() {
+                this.muted = !this.muted;
+                return this.muted;
+            }
+
+            // 播放單音風鈴/豎琴聲
+            playTone(freq, duration = 0.5, type = 'sine', volume = 0.15, delay = 0) {
+                if (this.muted) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime + delay;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+
+                    osc.type = type;
+                    osc.frequency.setValueAtTime(freq, now);
+
+                    gain.gain.setValueAtTime(0.001, now);
+                    gain.gain.exponentialRampToValueAtTime(volume, now + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+
+                    osc.start(now);
+                    osc.stop(now + duration);
+                } catch (e) {
+                    // 忽略自動播放限制錯誤
+                }
+            }
+
+            // 收集愛心光球音效 (清脆大三和弦)
+            playCollect() {
+                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+                const note = notes[Math.floor(Math.random() * notes.length)];
+                this.playTone(note, 0.45, 'sine', 0.14, 0);
+                this.playTone(note * 1.5, 0.35, 'triangle', 0.05, 0.05);
+            }
+
+            // 碰到烏雲音效 (柔和低音提醒)
+            playCloud() {
+                this.playTone(220, 0.3, 'triangle', 0.12, 0);
+                this.playTone(196, 0.35, 'triangle', 0.10, 0.1);
+            }
+
+            // 觸發情境或答對音效 (溫暖豎琴琶音)
+            playSuccess() {
+                const chord = [523.25, 659.25, 783.99, 987.77, 1046.50]; // Cmaj7
+                chord.forEach((freq, idx) => {
+                    this.playTone(freq, 0.7, 'sine', 0.13, idx * 0.08);
+                });
+            }
+
+            // 抵達新天新地大歡呼琶音
+            playFanfare() {
+                const notes = [523.25, 659.25, 783.99, 1046.50, 1318.51, 1567.98];
+                notes.forEach((freq, idx) => {
+                    this.playTone(freq, 0.9, 'sine', 0.15, idx * 0.09);
+                });
+            }
+        }
+
+        const audio = new GentleAudio();
+
+        /**
+         * ============================================================================
+         * 2. 遊戲資料庫：美德光球、負面烏雲、生活愛心情境、花園經文線索
+         * ============================================================================
+         */
+        const VIRTUES = [
+            { label: '良善', icon: '💛', color: '#F59E0B', bg: '#FEF3C7' },
+            { label: '仁愛', icon: '💖', color: '#EC4899', bg: '#FCE7F3' },
+            { label: '誠實', icon: '✨', color: '#0EA5E9', bg: '#E0F2FE' },
+            { label: '讚美', icon: '🎶', color: '#8B5CF6', bg: '#EDE9FE' },
+            { label: '喜樂', icon: '☀️', color: '#EAB308', bg: '#FEF9C3' }
+        ];
+
+        const CLOUDS = [
+            { label: '欺騙', icon: '🌫️' },
+            { label: '嫉妒', icon: '⛈️' },
+            { label: '仇恨', icon: '🌩️' },
+            { label: '悲傷', icon: '🌧️' }
+        ];
+
+        // 第一階段中途觸發的 3 個生活情境選擇（對應核心教導）
+        const SCENARIOS = [
+            {
+                triggerScore: 25,
+                title: '情境一：誠實與良善',
+                desc: '小組活動時，你不小心弄壞了教室的美術用具，旁邊沒有人看到。實行天主「良善、不欺騙」的教導，你會怎麼做？',
+                options: [
+                    {
+                        text: '主動向老師和同學誠實道歉，並一起想辦法修好它。',
+                        correct: true,
+                        feedback: '太棒了！你選擇了誠實與良善，心中充滿光明，愛心能量 +20！'
+                    },
+                    {
+                        text: '偷偷藏起來，假裝不是自己弄壞的。',
+                        correct: false,
+                        feedback: '再想一想喔！「新天新地」裡每個人都是良善的，沒有人會欺騙他人。試試另一個做法吧！'
+                    }
+                ]
+            },
+            {
+                triggerScore: 55,
+                title: '情境二：喜樂與不嫉妒',
+                desc: '好朋友在這次測驗或比賽中獲得了第一名，大家都在稱讚他。你心裡有點酸酸的，這時你會怎麼做？',
+                options: [
+                    {
+                        text: '真心地替朋友感到高興，並向他道賀、一起分享喜悅！',
+                        correct: true,
+                        feedback: '做得好！不嫉妒他人、與人同樂，正是實行天主愛的教導！愛心能量 +20！'
+                    },
+                    {
+                        text: '故意不理睬他，並在背後說他只是運氣好。',
+                        correct: false,
+                        feedback: '嫉妒會讓心裡蒙上烏雲喔！讓我們學習彼此相愛、不嫉妒他人，再選一次吧！'
+                    }
+                ]
+            },
+            {
+                triggerScore: 80,
+                title: '情境三：只有愛，沒有仇恨',
+                desc: '同學在走廊跑太快撞倒了你，還弄髒了你的課本，他連忙向你說對不起。你會怎麼回應？',
+                options: [
+                    {
+                        text: '微笑原諒他，說聲「沒關係」，一起把書本整理好。',
+                        correct: true,
+                        feedback: '充滿愛的寬恕！那裏只有愛，沒有仇恨。通往「新天新地」的彩虹橋已經點亮了！'
+                    },
+                    {
+                        text: '生氣地推他一把，決定以後再也不原諒他。',
+                        correct: false,
+                        feedback: '仇恨會讓人悲傷，只有愛才能帶來真正的快樂！試著用愛心寬恕他吧！'
+                    }
+                ]
+            }
+        ];
+
+        // 第二階段：「新天新地」花園 4 個聖潔印記與經文拼圖
+        const GARDEN_CLUES = [
+            {
+                id: 0,
+                icon: '🕊️',
+                title: '和平之鴿的啟示',
+                question: '《聖經》說：「『新天新地』是什麼樣的地方？」',
+                answerText: '天主和祂所愛的人在一起的地方',
+                choices: [
+                    { text: '天主和祂所愛的人在一起的地方', correct: true },
+                    { text: '每個人都孤單分開的地方', correct: false }
+                ]
+            },
+            {
+                id: 1,
+                icon: '🌳',
+                title: '生命之樹的啟示',
+                question: '在「新天新地」裏，人們再也不用面對什麼？',
+                answerText: '不用再面對死亡，不再悲傷或生病',
+                choices: [
+                    { text: '不用再面對死亡，不再悲傷或生病', correct: true },
+                    { text: '每天都要擔心生病與難過', correct: false }
+                ]
+            },
+            {
+                id: 2,
+                icon: '💖',
+                title: '仁愛之心的啟示',
+                question: '「新天新地」裏的人們彼此如何相待？',
+                answerText: '良善的，沒有人會欺騙或嫉妒他人。而且，那裏只有愛，沒有仇恨',
+                choices: [
+                    { text: '良善的，沒有人會欺騙或嫉妒他人。而且，那裏只有愛，沒有仇恨', correct: true },
+                    { text: '為了贏過別人而互相嫉妒', correct: false }
+                ]
+            },
+            {
+                id: 3,
+                icon: '🎶',
+                title: '讚美樂章的啟示',
+                question: '在「新天新地」裏，人人都很快樂，並且常常做什麼？',
+                answerText: '常常讚美天主',
+                choices: [
+                    { text: '常常讚美天主', correct: true },
+                    { text: '忘記天主的恩典', correct: false }
+                ]
+            }
+        ];
+
+        /**
+         * ============================================================================
+         * 3. 遊戲狀態管理與 Canvas 第一階段引擎
+         * ============================================================================
+         */
+        const state = {
+            phase: 'START', // START, PLAYING, SCENARIO, GARDEN, VICTORY
+            score: 0,
+            maxScore: 100,
+            scenariosTriggered: [false, false, false],
+            cluesUnlocked: [false, false, false, false],
+            player: {
+                x: 0,
+                y: 0,
+                targetX: 0,
+                radius: 28,
+                wingAngle: 0
+            },
+            items: [],
+            particles: [],
+            floatingTexts: [],
+            stars: [],
+            keys: { left: false, right: false },
+            lastSpawnTime: 0,
+            animationId: null
+        };
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 調整 Canvas 尺寸以適配所有螢幕
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+            state.player.y = canvas.height - (canvas.height < 600 ? 85 : 110);
+            if (state.player.x === 0) {
+                state.player.x = canvas.width / 2;
+                state.player.targetX = canvas.width / 2;
+            }
+            // 初始化背景星光
+            state.stars = [];
+            for (let i = 0; i < 35; i++) {
+                state.stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * (canvas.height * 0.75),
+                    size: Math.random() * 3 + 1.5,
+                    phase: Math.random() * Math.PI * 2
+                });
+            }
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        // 觸控與滑鼠控制小旅人移動
+        function updateTargetX(clientX) {
+            if (state.phase !== 'PLAYING') return;
+            const margin = 35;
+            state.player.targetX = Math.max(margin, Math.min(canvas.width - margin, clientX));
+        }
+
+        canvas.addEventListener('mousemove', (e) => {
+            updateTargetX(e.clientX);
+        });
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length > 0) updateTargetX(e.touches[0].clientX);
+        }, { passive: true });
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length > 0) updateTargetX(e.touches[0].clientX);
+        }, { passive: true });
+
+        // 鍵盤左右鍵支援
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = true;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = true;
+        });
+        window.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') state.keys.left = false;
+            if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') state.keys.right = false;
+        });
+
+        // 產生粒子特效
+        function spawnParticles(x, y, color, count = 14) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + Math.random() * 0.3;
+                const speed = Math.random() * 3.5 + 1.5;
+                state.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    size: Math.random() * 4 + 2.5,
+                    color
+                });
+            }
+        }
+
+        // 產生飄浮文字提示
+        function spawnFloatingText(x, y, text, color) {
+            state.floatingTexts.push({
+                x,
+                y,
+                text,
+                color,
+                alpha: 1,
+                vy: -1.6
+            });
+        }
+
+        // 生成掉落物（美德光球或烏雲）
+        function spawnFallingItem() {
+            const isGood = Math.random() < 0.72; // 72% 機率為愛心美德光球，維持正面溫暖體驗
+            const margin = 45;
+            const x = margin + Math.random() * (canvas.width - margin * 2);
+            const speedBase = Math.max(2.2, canvas.height / 240);
+
+            if (isGood) {
+                const virtue = VIRTUES[Math.floor(Math.random() * VIRTUES.length)];
+                state.items.push({
+                    type: 'GOOD',
+                    x,
+                    y: -35,
+                    radius: 26,
+                    vy: speedBase + Math.random() * 1.4,
+                    label: virtue.label,
+                    icon: virtue.icon,
+                    color: virtue.color,
+                    bg: virtue.bg,
+                    wobble: Math.random() * Math.PI * 2
+                });
+            } else {
+                const cloud = CLOUDS[Math.floor(Math.random() * CLOUDS.length)];
+                state.items.push({
+                    type: 'BAD',
+                    x,
+                    y: -35,
+                    radius: 25,
+                    vy: speedBase * 0.9 + Math.random() * 1.1,
+                    label: cloud.label,
+                    icon: cloud.icon,
+                    wobble: Math.random() * Math.PI * 2
+                });
+            }
+        }
+
+        // 更新分數與檢查情境觸發
+        function addLoveScore(amount) {
+            state.score = Math.max(0, Math.min(state.maxScore, state.score + amount));
+            const pct = (state.score / state.maxScore) * 100;
+            document.getElementById('love-progress-bar').style.width = `${pct}%`;
+            document.getElementById('love-score-text').textContent = `${state.score} / ${state.maxScore}`;
+
+            // 檢查是否觸發生活愛心情境
+            for (let i = 0; i < SCENARIOS.length; i++) {
+                if (!state.scenariosTriggered[i] && state.score >= SCENARIOS[i].triggerScore && state.score < state.maxScore) {
+                    state.scenariosTriggered[i] = true;
+                    triggerScenarioModal(i);
+                    return;
+                }
+            }
+
+            // 檢查是否集滿 100 分抵達「新天新地」
+            if (state.score >= state.maxScore) {
+                enterNewHeavenGarden();
+            }
+        }
+
+        // 繪製發光小旅人/小天使
+        function drawPlayer(p, time) {
+            ctx.save();
+            ctx.translate(p.x, p.y);
+
+            // 聖潔光環底暈
+            const grad = ctx.createRadialGradient(0, 0, 8, 0, 0, 52);
+            grad.addColorStop(0, 'rgba(253, 224, 71, 0.75)');
+            grad.addColorStop(0.6, 'rgba(254, 240, 138, 0.3)');
+            grad.addColorStop(1, 'rgba(254, 240, 138, 0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.arc(0, 0, 52, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 拍動的小翅膀
+            const flap = Math.sin(time * 0.01) * 0.25;
+            ctx.fillStyle = '#FFFFFF';
+            ctx.strokeStyle = '#FDE68A';
+            ctx.lineWidth = 2;
+
+            // 左翅
+            ctx.save();
+            ctx.rotate(-0.2 + flap);
+            ctx.beginPath();
+            ctx.ellipse(-24, -2, 16, 9, -0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 右翅
+            ctx.save();
+            ctx.rotate(0.2 - flap);
+            ctx.beginPath();
+            ctx.ellipse(24, -2, 16, 9, 0.3, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+
+            // 頭頂金色光圈
+            ctx.strokeStyle = '#F59E0B';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.ellipse(0, -28, 13, 4.5, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 小旅人身體（溫暖白金圓球）
+            ctx.fillStyle = '#FFFBEB';
+            ctx.strokeStyle = '#FBBF24';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.arc(0, 0, 22, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.stroke();
+
+            // 可愛微笑表情
+            ctx.fillStyle = '#78350F';
+            ctx.beginPath();
+            ctx.arc(-7, -3, 2.5, 0, Math.PI * 2);
+            ctx.arc(7, -3, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 腮紅
+            ctx.fillStyle = 'rgba(244, 114, 182, 0.45)';
+            ctx.beginPath();
+            ctx.arc(-11, 2, 3.5, 0, Math.PI * 2);
+            ctx.arc(11, 2, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 微笑嘴巴
+            ctx.strokeStyle = '#78350F';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, 1, 6, 0.15 * Math.PI, 0.85 * Math.PI);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // 主遊戲循環
+        function gameLoop(timestamp) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 繪製柔和背景光芒與星星
+            const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            skyGrad.addColorStop(0, '#BAE6FD');
+            skyGrad.addColorStop(0.55, '#FEF9C3');
+            skyGrad.addColorStop(1, '#FDE68A');
+            ctx.fillStyle = skyGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // 遠方通往新天新地的彩虹光門剪影
+            const gateAlpha = 0.25 + (state.score / state.maxScore) * 0.65;
+            ctx.save();
+            ctx.globalAlpha = gateAlpha;
+            const gateGrad = ctx.createRadialGradient(canvas.width / 2, 70, 10, canvas.width / 2, 70, 160);
+            gateGrad.addColorStop(0, '#FFFFFF');
+            gateGrad.addColorStop(0.5, '#FDE047');
+            gateGrad.addColorStop(1, 'rgba(253, 224, 71, 0)');
+            ctx.fillStyle = gateGrad;
+            ctx.beginPath();
+            ctx.arc(canvas.width / 2, 70, 160, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 閃爍星光
+            state.stars.forEach(s => {
+                const alpha = 0.35 + 0.55 * Math.sin(timestamp * 0.003 + s.phase);
+                ctx.fillStyle = `rgba(255, 255, 255, ${alpha})`;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            if (state.phase === 'PLAYING') {
+                // 鍵盤左右移動處理
+                const keySpeed = 9;
+                if (state.keys.left) state.player.targetX -= keySpeed;
+                if (state.keys.right) state.player.targetX += keySpeed;
+                state.player.targetX = Math.max(35, Math.min(canvas.width - 35, state.player.targetX));
+
+                // 平滑跟隨移動
+                state.player.x += (state.player.targetX - state.player.x) * 0.18;
+
+                // 定時生成掉落物
+                if (timestamp - state.lastSpawnTime > 850) {
+                    spawnFallingItem();
+                    state.lastSpawnTime = timestamp;
+                }
+
+                // 更新與繪製掉落物
+                for (let i = state.items.length - 1; i >= 0; i--) {
+                    const item = state.items[i];
+                    item.y += item.vy;
+                    item.wobble += 0.05;
+                    const drawX = item.x + Math.sin(item.wobble) * 8;
+
+                    // 繪製掉落物
+                    ctx.save();
+                    ctx.translate(drawX, item.y);
+                    if (item.type === 'GOOD') {
+                        // 發光美德球
+                        ctx.fillStyle = item.bg;
+                        ctx.strokeStyle = item.color;
+                        ctx.lineWidth = 3;
+                        ctx.shadowColor = item.color;
+                        ctx.shadowBlur = 12;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+                        ctx.shadowBlur = 0;
+
+                        ctx.font = '20px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(item.icon, 0, -4);
+
+                        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                        ctx.fillStyle = '#334155';
+                        ctx.fillText(item.label, 0, 14);
+                    } else {
+                        // 負面情緒小烏雲
+                        ctx.fillStyle = '#64748B';
+                        ctx.strokeStyle = '#475569';
+                        ctx.lineWidth = 2;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, item.radius, 0, Math.PI * 2);
+                        ctx.fill();
+                        ctx.stroke();
+
+                        ctx.font = '19px sans-serif';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        ctx.fillText(item.icon, 0, -4);
+
+                        ctx.font = 'bold 11px "Noto Sans TC", sans-serif';
+                        ctx.fillStyle = '#F8FAFC';
+                        ctx.fillText(item.label, 0, 14);
+                    }
+                    ctx.restore();
+
+                    // 碰撞檢測
+                    const dx = drawX - state.player.x;
+                    const dy = item.y - state.player.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < item.radius + state.player.radius) {
+                        if (item.type === 'GOOD') {
+                            audio.playCollect();
+                            spawnParticles(drawX, item.y, item.color, 14);
+                            spawnFloatingText(drawX, item.y - 20, `+8 ${item.label}！`, '#D97706');
+                            state.items.splice(i, 1);
+                            addLoveScore(8);
+                        } else {
+                            audio.playCloud();
+                            spawnParticles(drawX, item.y, '#94A3B8', 10);
+                            spawnFloatingText(drawX, item.y - 20, `用愛化解${item.label}`, '#475569');
+                            state.items.splice(i, 1);
+                            addLoveScore(-4);
+                        }
+                        continue;
+                    }
+
+                    // 超出底部移除
+                    if (item.y > canvas.height + 50) {
+                        state.items.splice(i, 1);
+                    }
+                }
+            }
+
+            // 繪製粒子
+            for (let i = state.particles.length - 1; i >= 0; i--) {
+                const pt = state.particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.alpha -= 0.025;
+                if (pt.alpha <= 0) {
+                    state.particles.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = pt.alpha;
+                ctx.fillStyle = pt.color;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            // 繪製飄浮鼓勵字
+            for (let i = state.floatingTexts.length - 1; i >= 0; i--) {
+                const ft = state.floatingTexts[i];
+                ft.y += ft.vy;
+                ft.alpha -= 0.018;
+                if (ft.alpha <= 0) {
+                    state.floatingTexts.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = ft.alpha;
+                ctx.font = '900 16px "Noto Sans TC", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillStyle = ft.color;
+                ctx.fillText(ft.text, ft.x, ft.y);
+                ctx.restore();
+            }
+
+            // 在開始畫面或遊玩中繪製小旅人
+            if (state.phase === 'START' || state.phase === 'PLAYING' || state.phase === 'SCENARIO') {
+                drawPlayer(state.player, timestamp);
+            }
+
+            state.animationId = requestAnimationFrame(gameLoop);
+        }
+
+        /**
+         * ============================================================================
+         * 4. 情境彈窗與第二階段「新天新地」互動花園邏輯
+         * ============================================================================
+         */
+        function triggerScenarioModal(index) {
+            state.phase = 'SCENARIO';
+            const data = SCENARIOS[index];
+            const modal = document.getElementById('modal-scenario');
+            const optionsContainer = document.getElementById('scenario-options');
+            const feedbackEl = document.getElementById('scenario-feedback');
+
+            document.getElementById('scenario-step').textContent = `${index + 1} / ${SCENARIOS.length}`;
+            document.getElementById('scenario-title').textContent = data.title;
+            document.getElementById('scenario-desc').textContent = data.desc;
+            feedbackEl.classList.add('hidden');
+            optionsContainer.innerHTML = '';
+
+            // 隨機排列選項順序，增加思考趣味
+            const shuffled = [...data.options].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-bubble w-full text-left p-4 rounded-2xl bg-white hover:bg-amber-50 border-2 border-amber-200 font-bold text-slate-700 text-sm sm:text-base transition flex items-start gap-2.5';
+                btn.innerHTML = `<span class="text-amber-500 mt-0.5">✦</span><span>${opt.text}</span>`;
+                
+                btn.onclick = () => {
+                    feedbackEl.classList.remove('hidden');
+                    if (opt.correct) {
+                        audio.playSuccess();
+                        feedbackEl.className = 'mt-4 p-3.5 rounded-2xl text-sm sm:text-base font-bold text-center bg-emerald-100 text-emerald-800 border border-emerald-300';
+                        feedbackEl.textContent = opt.feedback;
+                        // 禁用所有按鈕避免重複點擊
+                        Array.from(optionsContainer.children).forEach(b => b.disabled = true);
+                        setTimeout(() => {
+                            modal.classList.add('hidden');
+                            state.phase = 'PLAYING';
+                            addLoveScore(15);
+                        }, 1500);
+                    } else {
+                        audio.playCloud();
+                        feedbackEl.className = 'mt-4 p-3.5 rounded-2xl text-sm sm:text-base font-bold text-center bg-amber-100 text-amber-800 border border-amber-300';
+                        feedbackEl.textContent = opt.feedback;
+                    }
+                };
+                optionsContainer.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+        }
+
+        // 進入第二階段：新天新地互動花園
+        function enterNewHeavenGarden() {
+            state.phase = 'GARDEN';
+            audio.playFanfare();
+            document.getElementById('hud-progress-container').classList.add('hidden');
+            document.getElementById('footer-controls').classList.add('hidden');
+            document.getElementById('screen-garden').classList.remove('hidden');
+        }
+
+        // 開啟花園聖潔印記問答
+        window.openGardenClue = function(index) {
+            const clue = GARDEN_CLUES[index];
+            const modal = document.getElementById('modal-clue');
+            const choicesBox = document.getElementById('clue-choices');
+
+            document.getElementById('clue-icon').textContent = clue.icon;
+            document.getElementById('clue-title').textContent = clue.title;
+            document.getElementById('clue-question').textContent = clue.question;
+            choicesBox.innerHTML = '';
+
+            const shuffled = [...clue.choices].sort(() => Math.random() - 0.5);
+
+            shuffled.forEach(choice => {
+                const btn = document.createElement('button');
+                btn.className = 'btn-bubble w-full p-3.5 rounded-2xl bg-amber-50 hover:bg-amber-100 border-2 border-amber-300 font-bold text-slate-800 text-sm sm:text-base';
+                btn.textContent = choice.text;
+
+                btn.onclick = () => {
+                    if (choice.correct) {
+                        audio.playSuccess();
+                        state.cluesUnlocked[index] = true;
+                        
+                        // 更新卷軸對應經文片段
+                        const verseSpan = document.getElementById(`verse-part-${index}`);
+                        verseSpan.textContent = clue.answerText;
+                        verseSpan.className = 'inline-block px-2 py-0.5 rounded bg-yellow-200 text-amber-950 font-black border border-amber-400 shadow-sm transition-all';
+
+                        // 更新花園節點樣式
+                        const nodeBtn = document.getElementById(`garden-node-${index}`);
+                        nodeBtn.classList.remove('garden-beacon');
+                        nodeBtn.classList.add('garden-unlocked');
+
+                        // 更新計數器
+                        const count = state.cluesUnlocked.filter(Boolean).length;
+                        document.getElementById('clue-counter').textContent = `已點亮 ${count} / 4`;
+
+                        modal.classList.add('hidden');
+
+                        // 若全部 4 個經文片段都解鎖
+                        if (count === 4) {
+                            audio.playFanfare();
+                            document.getElementById('garden-complete-area').classList.remove('hidden');
+                        }
+                    } else {
+                        audio.playCloud();
+                        btn.classList.add('bg-rose-100', 'border-rose-300', 'text-rose-800');
+                        btn.textContent = '再想一想，換另一個試試看喔！✨';
+                    }
+                };
+                choicesBox.appendChild(btn);
+            });
+
+            modal.classList.remove('hidden');
+        };
+
+        /**
+         * ============================================================================
+         * 5. 按鈕事件綁定與初始化
+         * ============================================================================
+         */
+        function startNewGame() {
+            audio.init();
+            audio.playSuccess();
+
+            state.phase = 'PLAYING';
+            state.score = 0;
+            state.scenariosTriggered = [false, false, false];
+            state.cluesUnlocked = [false, false, false, false];
+            state.items = [];
+            state.particles = [];
+            state.floatingTexts = [];
+            state.player.x = canvas.width / 2;
+            state.player.targetX = canvas.width / 2;
+
+            // 重置 UI
+            document.getElementById('love-progress-bar').style.width = '0%';
+            document.getElementById('love-score-text').textContent = '0 / 100';
+            document.getElementById('screen-start').classList.add('hidden');
+            document.getElementById('screen-garden').classList.add('hidden');
+            document.getElementById('screen-victory').classList.add('hidden');
+            document.getElementById('garden-complete-area').classList.add('hidden');
+            document.getElementById('hud-progress-container').classList.remove('hidden');
+            document.getElementById('footer-controls').classList.remove('hidden');
+
+            // 重置花園經文拼圖狀態
+            const placeholders = [
+                '❓ 點擊和平之鴿',
+                '❓ 點擊生命之樹',
+                '❓ 點擊仁愛之心',
+                '❓ 點擊讚美樂章'
+            ];
+            placeholders.forEach((txt, idx) => {
+                const span = document.getElementById(`verse-part-${idx}`);
+                span.textContent = txt;
+                const node = document.getElementById(`garden-node-${idx}`);
+                node.classList.add('garden-beacon');
+                node.classList.remove('garden-unlocked');
+            });
+            document.getElementById('clue-counter').textContent = '已點亮 0 / 4';
+        }
+
+        document.getElementById('btn-start-game').addEventListener('click', startNewGame);
+        document.getElementById('btn-replay').addEventListener('click', startNewGame);
+
+        document.getElementById('btn-finish-celebration').addEventListener('click', () => {
+            audio.playFanfare();
+            state.phase = 'VICTORY';
+            document.getElementById('screen-garden').classList.add('hidden');
+            document.getElementById('screen-victory').classList.remove('hidden');
+        });
+
+        // 音效開關
+        document.getElementById('btn-sound-toggle').addEventListener('click', (e) => {
+            const isMuted = audio.toggleMute();
+            e.currentTarget.textContent = isMuted ? '🔇' : '🔊';
+        });
+
+        // 聖經教導彈窗開關
+        document.getElementById('btn-scripture-modal').addEventListener('click', () => {
+            document.getElementById('modal-scripture').classList.remove('hidden');
+        });
+        document.getElementById('btn-close-scripture').addEventListener('click', () => {
+            document.getElementById('modal-scripture').classList.add('hidden');
+        });
+        document.getElementById('btn-close-scripture-bottom').addEventListener('click', () => {
+            document.getElementById('modal-scripture').classList.add('hidden');
+        });
+
+        // 複製金句分享功能
+        document.getElementById('btn-copy-verse').addEventListener('click', () => {
+            const fullText = '《聖經》說：「『新天新地』是天主和祂所愛的人在一起的地方。在那裏，人不用再面對死亡，不再悲傷或生病。每個人都是良善的，沒有人會欺騙或嫉妒他人。而且，那裏只有愛，沒有仇恨。人人都很快樂，並且常常讚美天主。」\n凡願意實行天主愛的教導的人，死後都可在「新天新地」與天主永遠快樂地在一起。';
+            const tempInput = document.createElement('textarea');
+            tempInput.value = fullText;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            audio.playCollect();
+            const toast = document.getElementById('copy-toast');
+            toast.classList.remove('hidden');
+            setTimeout(() => toast.classList.add('hidden'), 3500);
+        });
+
+        // 視窗載入後啟動主動畫循環
+        window.onload = function () {
+            resizeCanvas();
+            state.animationId = requestAnimationFrame(gameLoop);
+        };
+    </script>
+</body>
+</html>
